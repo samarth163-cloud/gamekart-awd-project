@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Navbar from "../Component/Navbar";
 import { Link } from "react-router-dom";
 import Footer from "../Component/Footer";
+import { API_URL } from "../config";
 
 const ProductPage = () => {
   const [products, setProducts] = useState([]);
@@ -10,7 +11,7 @@ const ProductPage = () => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch("http://localhost:5000/getProducts");
+      const response = await fetch(`${API_URL}/getProducts`);
       if (response.ok) {
         const data = await response.json();
         setProducts(data);
@@ -31,7 +32,7 @@ const ProductPage = () => {
     }
     try {
       const response = await fetch(
-        `http://localhost:4000/searchProducts?query=${query}`
+        `${API_URL}/searchProducts?query=${encodeURIComponent(query)}`
       );
       if (response.ok) {
         const data = await response.json();
@@ -199,7 +200,7 @@ const ProductPage = () => {
                         <Link to={`/prodDetail/${product._id}`}>
                           <img
                             className="book-card-img"
-                            src={`http://localhost:5000/uploads/${product.pimg}`}
+                            src={`${API_URL}/uploads/${product.pimg}`}
                             alt={product.pname}
                           />
                         </Link>

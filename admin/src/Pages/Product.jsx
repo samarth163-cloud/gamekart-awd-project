@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Navbar from "../Component/Navbar";
+import { API_URL } from "../config";
 
 const Product = () => {
   const [products, setProducts] = useState([]);
@@ -13,7 +14,7 @@ const Product = () => {
   // Fetch all products from admin backend
   const fetchProducts = async () => {
     try {
-      const response = await fetch("http://localhost:5000/getProducts");
+      const response = await fetch(`${API_URL}/getProducts`);
       if (response.ok) {
         const data = await response.json();
         setProducts(data);
@@ -49,7 +50,7 @@ const Product = () => {
     }
 
     try {
-      const response = await fetch("http://localhost:5000/products", {
+      const response = await fetch(`${API_URL}/products`, {
         method: "POST",
         body: data,
       });
@@ -73,7 +74,7 @@ const Product = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this product?")) return;
     try {
-      const response = await fetch(`http://localhost:5000/Delproducts/${id}`, {
+      const response = await fetch(`${API_URL}/Delproducts/${id}`, {
         method: "DELETE",
       });
       if (response.ok) {
@@ -210,7 +211,7 @@ const Product = () => {
                         <td>
                           {prod.pimg ? (
                             <img
-                              src={`http://localhost:5000/uploads/${prod.pimg}`}
+                              src={`${API_URL}/uploads/${prod.pimg}`}
                               alt={prod.pname}
                               className="product-thumb"
                             />

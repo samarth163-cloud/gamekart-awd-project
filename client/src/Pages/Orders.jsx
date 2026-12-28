@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Navbar from "../Component/Navbar";
 import Footer from "../Component/Footer";
 import { Link } from "react-router-dom";
+import { API_URL } from "../config";
 
 const Orders = () => {
   const [data, setData] = useState([]);
@@ -14,7 +15,7 @@ const Orders = () => {
     const id = localStorage.getItem("id");
     if (!id) return;
     try {
-      const response = await fetch("http://localhost:4000/orders", {
+      const response = await fetch(`${API_URL}/orders`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -34,7 +35,7 @@ const Orders = () => {
     if (!window.confirm("Are you sure you want to cancel this order?")) return;
     try {
       const response = await fetch(
-        `http://localhost:4000/Delorders/${orderId}`,
+        `${API_URL}/Delorders/${orderId}`,
         {
           method: "DELETE",
         }
@@ -64,7 +65,7 @@ const Orders = () => {
     if (!paymentOrder?._id) return;
     setPaying(true);
     try {
-      const response = await fetch("http://localhost:4000/payOrder", {
+      const response = await fetch(`${API_URL}/payOrder`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -181,7 +182,7 @@ const Orders = () => {
                           <td>
                             {product.pimg ? (
                               <img
-                                src={`http://localhost:5000/uploads/${product.pimg}`}
+                                src={`${API_URL}/uploads/${product.pimg}`}
                                 alt={product.pname}
                                 className="order-thumb"
                               />

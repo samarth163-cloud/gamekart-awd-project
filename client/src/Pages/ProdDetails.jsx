@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../Component/Navbar";
 import Footer from "../Component/Footer";
+import { API_URL } from "../config";
 
 const ProdDetails = () => {
   const [data, setData] = useState({});
@@ -10,7 +11,7 @@ const ProdDetails = () => {
   const navigate = useNavigate();
   const uid = localStorage.getItem("id");
   const fetchData = async () => {
-    const response = await fetch(`http://localhost:4000/prodDetails/${id}`);
+    const response = await fetch(`${API_URL}/prodDetails/${id}`);
     const result = await response.json();
     setData(result);
     console.log(data);
@@ -18,13 +19,13 @@ const ProdDetails = () => {
   const checkCart = async () => {
     if (!uid) return;
     const response = await fetch(
-      `http://localhost:4000/checkCart/${uid}/${id}`
+      `${API_URL}/checkCart/${uid}/${id}`
     );
     const result = await response.json();
     setInCart(result.inCart);
   };
   const handleSubmit = async () => {
-    const response = await fetch("http://localhost:4000/addToCart", {
+    const response = await fetch(`${API_URL}/addToCart`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -70,7 +71,7 @@ const ProdDetails = () => {
               <div className="col-12 col-md-6 text-center">
                 <div className="detail-image-panel">
                   <img
-                    src={`http://localhost:5000/uploads/${data.pimg}`}
+                    src={`${API_URL}/uploads/${data.pimg}`}
                     alt={data.pname}
                     className="img-fluid detail-image"
                   />

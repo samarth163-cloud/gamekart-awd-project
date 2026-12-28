@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../Component/Navbar";
 import Footer from "../Component/Footer";
+import { API_URL } from "../config";
 
 const Cart = () => {
   const [data, setData] = useState([]);
@@ -21,7 +22,7 @@ const Cart = () => {
   const fetchCart = async () => {
     if (!uid) return;
     try {
-      const response = await fetch(`http://localhost:4000/cart/${uid}`);
+      const response = await fetch(`${API_URL}/cart/${uid}`);
       if (response.ok) {
         const result = await response.json();
         setData(result);
@@ -33,7 +34,7 @@ const Cart = () => {
 
   const handleDelete = async (cartId) => {
     try {
-      const response = await fetch(`http://localhost:4000/Delorders/${cartId}`, {
+      const response = await fetch(`${API_URL}/Delorders/${cartId}`, {
         method: "DELETE",
       });
 
@@ -53,7 +54,7 @@ const Cart = () => {
     if (data.length === 0) return;
     setPlacing(true);
     try {
-      const response = await fetch("http://localhost:4000/placeOrder", {
+      const response = await fetch(`${API_URL}/placeOrder`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -191,7 +192,7 @@ const Cart = () => {
                                 <td>
                                   {product.pimg ? (
                                     <img
-                                      src={`http://localhost:5000/uploads/${product.pimg}`}
+                                      src={`${API_URL}/uploads/${product.pimg}`}
                                       alt={product.pname}
                                       className="order-thumb"
                                     />

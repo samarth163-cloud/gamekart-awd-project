@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import Navbar from "../Component/Navbar";
+import { API_URL } from "../config";
 
 const Users = () => {
   const [users, setUsers] = useState([]);
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch("http://localhost:5000/users");
+      const response = await fetch(`${API_URL}/users`);
       if (response.ok) {
         const data = await response.json();
         setUsers(data);
@@ -61,7 +62,7 @@ const Users = () => {
                       <td>
                         {user.profile ? (
                           <img
-                            src={`http://localhost:4000/uploads/${user.profile}`}
+                            src={`${API_URL}/uploads/${user.profile}`}
                             alt={user.name}
                             className="profile-thumb"
                           />

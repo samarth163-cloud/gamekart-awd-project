@@ -1,0 +1,21 @@
+{
+  "name": "gamekart-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unified Express + MongoDB backend for GameKart (Client + Admin) ready for Railway deployment",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs",
+    "dev": "nodemon server.cjs",
+    "seed": "node seed.cjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "mongoose": "^8.24.4",
+    "multer": "^2.3.0"
+  }
+}

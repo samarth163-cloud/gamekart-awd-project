@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "../Component/Navbar";
 import { useNavigate, useParams } from "react-router-dom";
+import { API_URL } from "../config";
 
 const UpdateProduct = () => {
   const [formData, setFormdata] = useState({});
   const { id } = useParams();
   const navigate = useNavigate();
   const fetchData = async () => {
-    const response = await fetch(`http://localhost:5000/getProducts/${id}`);
+    const response = await fetch(`${API_URL}/getProducts/${id}`);
     if (response.ok) {
       const data = await response.json();
       setFormdata(data);
@@ -22,7 +23,7 @@ const UpdateProduct = () => {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch(`http://localhost:5000/updateProducts/${id}`, {
+    const response = await fetch(`${API_URL}/updateProducts/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

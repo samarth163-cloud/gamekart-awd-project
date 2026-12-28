@@ -4,13 +4,14 @@ import Footer from "../Component/Footer";
 import bg from "../assets/hero-banner.jpg";
 import book1 from "../assets/book1.webp";
 import { Link } from "react-router-dom";
+import { API_URL } from "../config";
 
 const Home = () => {
   const [products, setProducts] = useState([]);
 
   const fetchData = async () => {
     try {
-      const response = await fetch("http://localhost:5000/getProducts");
+      const response = await fetch(`${API_URL}/getProducts`);
       if (response.ok) {
         const data = await response.json();
         setProducts(data);
@@ -114,7 +115,7 @@ const Home = () => {
 
                 <div className="deal-card-img-wrap">
                   <img
-                    src="http://localhost:5000/uploads/console-ps5.jpg"
+                    src={`${API_URL}/uploads/console-ps5.jpg`}
                     alt="PlayStation 5 Console"
                     onError={(e) => {
                       e.target.src = book1;
@@ -164,7 +165,7 @@ const Home = () => {
 
                 <div className="deal-card-img-wrap" style={{ background: "#FAF5FF" }}>
                   <img
-                    src="http://localhost:5000/uploads/ps5-gta6-combo.jpg"
+                    src={`${API_URL}/uploads/ps5-gta6-combo.jpg`}
                     alt="PS5 and GTA 6 Mega Combo"
                     onError={(e) => {
                       e.target.src = book1;
@@ -218,7 +219,7 @@ const Home = () => {
 
                 <div className="deal-card-img-wrap">
                   <img
-                    src="http://localhost:5000/uploads/gta6-game.jpg"
+                    src={`${API_URL}/uploads/gta6-game.jpg`}
                     alt="Grand Theft Auto VI Game"
                     onError={(e) => {
                       e.target.src = book1;
@@ -305,7 +306,7 @@ const Home = () => {
                           </span>
                         )}
                         <img
-                          src={`http://localhost:5000/uploads/${product.pimg}`}
+                          src={`${API_URL}/uploads/${product.pimg}`}
                           alt={product.pname}
                           className="book-card-img"
                           onError={(e) => {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Navbar from "../Component/Navbar";
+import { API_URL } from "../config";
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
@@ -11,7 +12,7 @@ const Orders = () => {
   const fetchOrders = async (showLoading = false) => {
     if (showLoading) setIsRefreshing(true);
     try {
-      const response = await fetch("http://localhost:5000/orders");
+      const response = await fetch(`${API_URL}/orders`);
       if (response.ok) {
         const data = await response.json();
         setOrders(data);
@@ -38,7 +39,7 @@ const Orders = () => {
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/updateOrderStatus/${orderId}`,
+        `${API_URL}/updateOrderStatus/${orderId}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -63,7 +64,7 @@ const Orders = () => {
   const handleUpdatePaymentStatus = async (orderId, newStatus) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/updatePaymentStatus/${orderId}`,
+        `${API_URL}/updatePaymentStatus/${orderId}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -88,7 +89,7 @@ const Orders = () => {
   const handleDeleteOrder = async (orderId) => {
     if (!window.confirm("Are you sure you want to delete this order?")) return;
     try {
-      const response = await fetch(`http://localhost:5000/orders/${orderId}`, {
+      const response = await fetch(`${API_URL}/orders/${orderId}`, {
         method: "DELETE",
       });
       if (response.ok) {
@@ -469,7 +470,7 @@ const Orders = () => {
                           <div className="d-flex align-items-center gap-2">
                             {product.pimg ? (
                               <img
-                                src={`http://localhost:5000/uploads/${product.pimg}`}
+                                src={`${API_URL}/uploads/${product.pimg}`}
                                 alt={product.pname}
                                 className="order-thumb"
                               />

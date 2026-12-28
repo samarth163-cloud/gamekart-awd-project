@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_URL } from "../config";
 
 const Signup = () => {
   const [formData, setFormData] = React.useState({});
@@ -21,7 +22,7 @@ const Signup = () => {
     formDataToSend.append("city", formData.city);
     formDataToSend.append("profile", formData.profile);
     try {
-      const response = await fetch("http://localhost:4000/signup", {
+      const response = await fetch(`${API_URL}/signup`, {
         method: "POST",
         body: formDataToSend,
       });

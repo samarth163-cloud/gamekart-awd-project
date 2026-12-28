@@ -7,7 +7,6 @@ const Orders = () => {
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [lastRefreshed, setLastRefreshed] = useState(new Date());
 
   const fetchOrders = async (showLoading = false) => {
     if (showLoading) setIsRefreshing(true);
@@ -16,7 +15,6 @@ const Orders = () => {
       if (response.ok) {
         const data = await response.json();
         setOrders(data);
-        setLastRefreshed(new Date());
       }
     } catch (error) {
       console.error("Error fetching orders:", error);

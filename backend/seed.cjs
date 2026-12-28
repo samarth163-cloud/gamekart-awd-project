@@ -86,55 +86,61 @@ const gamingProducts = [
   },
 ];
 
-async function seed() {
-  try {
+async function seedDatabase({ disconnect = false } = {}) {
+  if (disconnect) {
     await mongoose.connect(mongoUri);
     console.log("Connected to MongoDB for seeding...");
+  }
 
-    for (const prod of gamingProducts) {
-      await Product.updateOne(
-        { pname: prod.pname },
-        { $set: prod },
-        { upsert: true }
-      );
-    }
-    console.log(`Seeded ${gamingProducts.length} products.`);
-
-    await Admin.updateOne(
-      { email: "admin@gamekart.com" },
-      {
-        $setOnInsert: {
-          name: "Admin",
-          email: "admin@gamekart.com",
-          password: "admin",
-        },
-      },
+  for (const prod of gamingProducts) {
+    await Product.updateOne(
+      { pname: prod.pname },
+      { $setOnInsert: prod },
       { upsert: true }
     );
-    console.log("Ensured default admin account (admin@gamekart.com / admin).");
+  }
+  console.log(`Ensured ${gamingProducts.length} products exist.`);
 
-    await Register.updateOne(
-      { email: "abc@gmail.com" },
-      {
-        $setOnInsert: {
-          name: "Demo Gamer",
-          email: "abc@gmail.com",
-          password: "123",
-          gender: "Male",
-          city: "Surat",
-          profile: null,
-        },
+  await Admin.updateOne(
+    { email: "admin@gamekart.com" },
+    {
+      $setOnInsert: {
+        name: "Admin",
+        email: "admin@gamekart.com",
+        password: "admin",
       },
-      { upsert: true }
-    );
-    console.log("Ensured demo customer account (abc@gmail.com / 123).");
+    },
+    { upsert: true }
+  );
+  console.log("Ensured default admin account (admin@gamekart.com / admin).");
 
+  await Register.updateOne(
+    { email: "abc@gmail.com" },
+    {
+      $setOnInsert: {
+        name: "Demo Gamer",
+        email: "abc@gmail.com",
+        password: "123",
+        gender: "Male",
+        city: "Surat",
+        profile: null,
+      },
+    },
+    { upsert: true }
+  );
+  console.log("Ensured demo customer account (abc@gmail.com / 123).");
+
+  if (disconnect) {
     await mongoose.disconnect();
     console.log("Seed completed successfully!");
-  } catch (err) {
-    console.error("Seed error:", err);
-    process.exit(1);
   }
 }
 
-seed();
+if (require.main === module) {
+  seedDatabase({ disconnect: true }).catch((err) => {
+    console.error("Seed error:", err);
+    process.exit(1);
+  });
+}
+
+module.exports = { seedDatabase };

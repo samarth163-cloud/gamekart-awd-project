@@ -5,6 +5,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const { Admin, Product, Register, Cart } = require("./userModel.cjs");
+const { seedDatabase } = require("./seed.cjs");
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -35,8 +36,13 @@ const upload = multer({ storage });
 
 mongoose
   .connect(mongoUri)
-  .then(() => {
+  .then(async () => {
     console.log("Connected to MongoDB");
+    const productCount = await Product.countDocuments();
+    if (productCount === 0) {
+      console.log("Empty database detected — auto-seeding initial data...");
+      await seedDatabase({ disconnect: false });
+    }
   })
   .catch((err) => {
     console.error("Error connecting to MongoDB:", err);

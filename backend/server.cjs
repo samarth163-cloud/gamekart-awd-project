@@ -22,6 +22,21 @@ app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static(uploadsDir));
 
+// Serve the built storefront. Page visits get the app; fetch() calls fall
+// through to the API, which shares paths such as /orders and /cart.
+const clientDist = path.join(__dirname, "..", "client", "dist");
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.use((req, res, next) => {
+    const isPageVisit =
+      req.method === "GET" &&
+      req.path !== "/health" &&
+      req.accepts(["json", "html"]) === "html";
+    if (!isPageVisit) return next();
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+}
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, uploadsDir);
@@ -215,7 +230,10 @@ app.get("/searchProducts", async (req, res) => {
   const { query = "" } = req.query;
   try {
     const products = await Product.find({
-      pname: { $regex: query, $options: "i" },
+      pname: {
+        $regex: String(query).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        $options: "i",
+      },
     });
     res.json(products);
   } catch (err) {

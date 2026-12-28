@@ -21,6 +21,10 @@ const cart = new mongoose.Schema({
   pid: String,
   uid: String,
   status: { type: String, default: "cart" },
+  order_status: { type: String, default: "Placed" },
+  payment_method: { type: String, default: "Cash on Delivery" },
+  payment_status: { type: String, default: "Pending" },
+  amount: { type: Number, default: 0 },
 });
 const Product = mongoose.model("product", productSchema, "products");
 

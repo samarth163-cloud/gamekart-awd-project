@@ -56,18 +56,33 @@ app.get("/users", async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 });
-// Get all orders
+// Get all orders (non-cart items, sorted newest first)
 app.get("/orders", async (req, res) => {
   try {
     const cartdata = await Cart.aggregate([
       {
-        $match: { status: "ordered" },
+        $match: { status: { $ne: "cart" } },
       },
+      { $sort: { order_date: -1 } },
       {
-        // Convert string fields to ObjectId for lookup
+        // Convert string fields to ObjectId safely for lookup
         $addFields: {
-          uidObjectId: { $toObjectId: "$uid" },
-          pidObjectId: { $toObjectId: "$pid" },
+          uidObjectId: {
+            $convert: {
+              input: "$uid",
+              to: "objectId",
+              onError: null,
+              onNull: null,
+            },
+          },
+          pidObjectId: {
+            $convert: {
+              input: "$pid",
+              to: "objectId",
+              onError: null,
+              onNull: null,
+            },
+          },
         },
       },
       {
@@ -88,10 +103,61 @@ app.get("/orders", async (req, res) => {
       },
     ]);
     res.status(200).send(cartdata);
-    console.log(cartdata);
   } catch (err) {
-    console.error(err);
-    res.status(500).send("Error fetching comments");
+    console.error("Error fetching orders in admin:", err);
+    res.status(500).send("Error fetching orders");
+  }
+});
+
+// Update order status (Admin)
+app.put("/updateOrderStatus/:id", async (req, res) => {
+  const { id } = req.params;
+  const { order_status } = req.body;
+  try {
+    const updated = await Cart.findByIdAndUpdate(
+      id,
+      { $set: { order_status } },
+      { new: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+    res.status(200).json({ message: "Order status updated", order: updated });
+  } catch (err) {
+    console.error("Error updating order status:", err);
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+
+// Update payment status (Admin)
+app.put("/updatePaymentStatus/:id", async (req, res) => {
+  const { id } = req.params;
+  const { payment_status } = req.body;
+  try {
+    const updated = await Cart.findByIdAndUpdate(
+      id,
+      { $set: { payment_status } },
+      { new: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+    res.status(200).json({ message: "Payment status updated", order: updated });
+  } catch (err) {
+    console.error("Error updating payment status:", err);
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+
+// Delete order (Admin)
+app.delete("/orders/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await Cart.findByIdAndDelete(id);
+    res.status(200).json({ message: "Order deleted successfully" });
+  } catch (err) {
+    console.error("Error deleting order:", err);
+    res.status(500).json({ message: "Internal server error" });
   }
 });
 

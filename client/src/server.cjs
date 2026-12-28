@@ -142,10 +142,24 @@ app.get("/checkCart/:uid/:pid", async (req, res) => {
 
 const cartLookupPipeline = [
   {
-    // Convert string fields to ObjectId for lookup
+    // Convert string fields to ObjectId safely for lookup
     $addFields: {
-      uidObjectId: { $toObjectId: "$uid" },
-      pidObjectId: { $toObjectId: "$pid" },
+      uidObjectId: {
+        $convert: {
+          input: "$uid",
+          to: "objectId",
+          onError: null,
+          onNull: null,
+        },
+      },
+      pidObjectId: {
+        $convert: {
+          input: "$pid",
+          to: "objectId",
+          onError: null,
+          onNull: null,
+        },
+      },
     },
   },
   {
@@ -188,38 +202,76 @@ app.get("/cart/:id", async (req, res) => {
 
 // Place order
 app.post("/placeOrder", async (req, res) => {
-  const { id } = req.body;
+  const { id, payment_method, payment_status, order_status } = req.body;
   try {
+    const isOnline =
+      payment_method && payment_method.toLowerCase().includes("online");
+    const defaultPaymentStatus = isOnline ? "Paid" : "Pending (COD)";
+
     const result = await Cart.updateMany(
       {
         uid: id,
         $or: [{ status: "cart" }, { status: { $exists: false } }],
       },
-      { $set: { status: "ordered", order_date: Date.now() } }
+      {
+        $set: {
+          status: "ordered",
+          order_date: Date.now(),
+          payment_method: payment_method || "Cash on Delivery",
+          payment_status: payment_status || defaultPaymentStatus,
+          order_status: order_status || "Confirmed",
+        },
+      }
     );
     res.status(200).json({ message: "Order placed successfully", result });
   } catch (err) {
-    console.error(err);
+    console.error("Error placing order:", err);
     res.status(500).json({ message: "Error placing order" });
   }
 });
 
 // Get placed orders
 app.post("/orders", async (req, res) => {
-    const { id } = req.body;
-    console.log(id);
+  const { id } = req.body;
   try {
     const cartdata = await Cart.aggregate([
       {
-        $match: { uid: id, status: "ordered" },
+        $match: { uid: id, status: { $ne: "cart" } },
       },
+      { $sort: { order_date: -1 } },
       ...cartLookupPipeline,
     ]);
     res.status(200).send(cartdata);
-    console.log(cartdata);
   } catch (err) {
-    console.error(err);
-    res.status(500).send("Error fetching comments");
+    console.error("Error fetching user orders:", err);
+    res.status(500).send("Error fetching orders");
+  }
+});
+
+// Complete payment for an order
+app.post("/payOrder", async (req, res) => {
+  const { orderId, payment_method } = req.body;
+  try {
+    const updated = await Cart.findByIdAndUpdate(
+      orderId,
+      {
+        $set: {
+          payment_status: "Paid",
+          payment_method: payment_method || "Online (UPI / Card)",
+          order_status: "Confirmed",
+        },
+      },
+      { new: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+    res
+      .status(200)
+      .json({ message: "Payment recorded successfully", order: updated });
+  } catch (err) {
+    console.error("Error updating payment:", err);
+    res.status(500).json({ message: "Error processing payment" });
   }
 });
 

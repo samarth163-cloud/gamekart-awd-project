@@ -78,8 +78,46 @@ const ProdDetails = () => {
               </div>
               <div className="col-12 col-md-6">
                 <div className="detail-summary">
+                  {data.pname?.toLowerCase().includes("combo") && (
+                    <div className="badge bg-danger text-white mb-2 px-3 py-2 fs-6">
+                      ⭐ MEGA COMBO BUNDLE — SAVE &#8377;5,000
+                    </div>
+                  )}
+                  {data.pname?.toLowerCase().includes("gta") &&
+                    !data.pname?.toLowerCase().includes("combo") && (
+                      <div className="badge bg-success text-white mb-2 px-3 py-2 fs-6">
+                        🌴 PRE-ORDER SPECIAL — 21% OFF
+                      </div>
+                    )}
+                  {data.pname?.toLowerCase().includes("playstation") &&
+                    !data.pname?.toLowerCase().includes("combo") && (
+                      <div className="badge bg-primary text-white mb-2 px-3 py-2 fs-6">
+                        🎮 SPECIAL CONSOLE DISCOUNT — SAVE &#8377;2,000
+                      </div>
+                    )}
+
                   <h1 className="text-capitalize mb-3">{data.pname}</h1>
-                  <div className="price-label mb-4">&#8377; {data.price}</div>
+
+                  <div className="d-flex align-items-baseline gap-3 mb-4">
+                    <div className="price-label mb-0">&#8377; {data.price}</div>
+                    {data.pname?.toLowerCase().includes("combo") && (
+                      <span className="text-muted text-decoration-line-through fs-5">
+                        &#8377; 57,999
+                      </span>
+                    )}
+                    {data.pname?.toLowerCase().includes("gta") &&
+                      !data.pname?.toLowerCase().includes("combo") && (
+                        <span className="text-muted text-decoration-line-through fs-5">
+                          &#8377; 6,999
+                        </span>
+                      )}
+                    {data.pname?.toLowerCase().includes("playstation") &&
+                      !data.pname?.toLowerCase().includes("combo") && (
+                        <span className="text-muted text-decoration-line-through fs-5">
+                          &#8377; 49,999
+                        </span>
+                      )}
+                  </div>
                   <div className="description-box mb-4">
                     <h5 className="mb-2">Description</h5>
                     <p className="m-0 text-muted lh-base">
